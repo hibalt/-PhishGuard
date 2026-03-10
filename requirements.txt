@@ -1,0 +1,12 @@
+Flask
+Flask-Login
+Flask-WTF
+Flask-SQLAlchemy
+WTForms
+email-validator
+Werkzeug
+scikit-learn
+joblib
+numpy
+matplotlib
+seaborn
