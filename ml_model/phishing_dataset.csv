@@ -1,0 +1,81 @@
+email_text,label,category
+Urgent: Your account has been compromised! Click here immediately to verify your identity and reset your password before it's too late.,1,urgency
+ALERT: Your Netflix subscription payment failed. Update your billing information now to avoid service interruption.,1,urgency
+"Dear user, your Apple ID was used to sign in on a new device. If this wasn't you, click here to secure your account immediately.",1,urgency
+Your PayPal account has been limited. Please update your information within 24 hours or your account will be permanently suspended.,1,urgency
+FINAL WARNING: Your Microsoft Office 365 subscription will expire today. Renew immediately to avoid losing all your files and data.,1,urgency
+Security Alert: Someone tried to access your Gmail account. Verify your identity now by clicking the secure link below.,1,urgency
+"Your Amazon order #38291 has been placed using your account. If you did not authorize this, click here to cancel and secure your account.",1,urgency
+"Dear customer, your Wells Fargo account shows suspicious transactions. Log in through this secure link to review and confirm your recent activity.",1,urgency
+Verify your identity: We noticed a login attempt from an unrecognized device. Click below to confirm it was you or secure your account.,1,urgency
+Your bank account will be frozen within 48 hours unless you verify your identity. Click the secure link below to complete verification.,1,urgency
+Warning: Your computer has been infected with malware. Download our security tool immediately by clicking here to protect your data.,1,urgency
+Your WhatsApp account will be deactivated unless you verify your phone number. Click here to verify and keep your account active.,1,urgency
+Security notice: Multiple failed login attempts detected on your account. Reset your password now by clicking the link below.,1,urgency
+URGENT: Your domain name is about to expire. Renew it immediately by clicking here to prevent someone else from registering it.,1,urgency
+"Dear account holder, we are updating our security protocols. Please re-enter your login credentials through this secure portal.",1,urgency
+"Congratulations! You have won a $1,000,000 lottery prize. Click this link to claim your reward now before it expires.",1,prize_scam
+"Dear user, you have been selected for a special reward program. Claim your free iPhone 15 Pro by filling out this short survey now.",1,prize_scam
+Congratulations! Your email has been randomly selected to receive a $500 Walmart gift card. Click here to claim your prize now.,1,prize_scam
+Exclusive offer: Get 90% off on luxury watches. Limited time only! Click now to browse our collection and place your order.,1,prize_scam
+"You've received a wire transfer of $15,000. Click here to accept the transfer and provide your banking details for deposit.",1,prize_scam
+You have a pending refund of $500.00 from the IRS. Click here to submit your bank details and claim your tax refund today.,1,financial
+"Dear valued customer, we detected unusual activity on your bank account. Please verify your credentials immediately by clicking below.",1,financial
+"Action required: Your credit card ending in 4832 was charged $999.99. If unauthorized, click here to dispute and get an immediate refund.",1,financial
+"You have an outstanding invoice of $2,340.00. Please click the attachment below to view the invoice and process payment immediately.",1,financial
+"Dear valued member, your loyalty points are about to expire. Redeem them now before they reset at the end of this month.",1,financial
+Your DHL package could not be delivered. Click here to update your shipping address and schedule a new delivery attempt.,1,delivery
+Important: Your email storage is full. Click here to upgrade your mailbox and prevent losing incoming messages starting today.,1,delivery
+You received a secure document via DocuSign. Click here to review and sign the document before the deadline expires tomorrow.,1,delivery
+Your Dropbox shared folder has new files. Click here to view and download them before they are automatically deleted in 3 days.,1,delivery
+Urgent action required: Your social security number has been compromised. Call this number immediately or click here to protect your identity.,1,delivery
+"Dear client, your Chase online banking profile needs updating. Failure to act within 12 hours will result in account closure. Click here now.",1,additional
+"NOTICE: Unauthorized access detected on your iCloud account from Moscow, Russia. Secure your account immediately via this link.",1,additional
+Your tax return has been flagged for review by HMRC. Submit your verification documents through the secure form below within 48 hours.,1,additional
+"Hello, we are writing to inform you that your Coinbase account may have been accessed by an unauthorized party. Please verify immediately.",1,additional
+IT Department Notice: Your corporate email password will expire in 2 hours. Click here to update your credentials and maintain access.,1,additional
+Attention: Your health insurance benefits are expiring. Update your personal and payment information by clicking below to avoid coverage loss.,1,additional
+Your Spotify Premium subscription has been cancelled due to payment issues. Reactivate now by updating your billing details at the link below.,1,additional
+Federal Express: A package addressed to you is being held at customs. Click here to pay the $4.99 processing fee and release your shipment.,1,additional
+Your Google Drive storage is 95% full. Upgrade immediately or your oldest files will be permanently deleted. Click here for 50GB free upgrade.,1,additional
+ALERT: Your Venmo account has been temporarily restricted due to suspicious activity. Verify your identity now to restore full access.,1,additional
+"Hi team, please find attached the meeting notes from today's project review. Let me know if you have any questions or feedback.",0,work
+"Hi John, I've reviewed the quarterly report and it looks great overall. I have a few minor suggestions â€” see my comments in the attached document.",0,work
+"Good morning team, just a reminder about our weekly standup meeting at 9:30 AM today. Please prepare your status updates in advance.",0,work
+"Hi Mark, thanks for sending over the project timeline. I've reviewed it and everything looks on track. Let me know if you need any resources.",0,work
+"Dear colleague, I'm sharing the updated project documentation with you. Please review sections 3 and 4 before our next sync meeting.",0,work
+"Hi Alex, could you send me the latest version of the presentation slides? I need to review them before the client meeting on Wednesday.",0,work
+"Hi team, please welcome our new colleague Maria who joins the marketing department today. Let's make her feel welcome and at home here!",0,work
+"Hi David, I'm writing to confirm our meeting with the client at 3 PM tomorrow. I'll prepare the financial overview and share it beforehand.",0,work
+"Hi everyone, the Q3 performance reviews have been completed and finalized. Please schedule a one-on-one with your manager to discuss your results.",0,work
+"Hi team, the new software update will be deployed this weekend. Please save your work and log out of all systems by Friday at 5 PM.",0,work
+"Dear Professor Smith, I wanted to follow up on the research proposal I submitted last week. Could we schedule a meeting to discuss it?",0,academic
+"Dear parent, this is a reminder that parent-teacher conferences are next Thursday from 4-7 PM. Please sign up for a time slot online.",0,academic
+"Dear student, your library books are due on March 15th. Please return them on time to avoid any late charges on your account.",0,academic
+"Dear applicant, thank you for applying for the Software Engineer position. We'd like to invite you for an interview next Monday at 10 AM.",0,academic
+"Hey Sarah, are we still on for lunch tomorrow at noon? I was thinking we could try that new Italian restaurant downtown.",0,personal
+"Hi Lisa, hope you're doing well! I wanted to share some photos from the conference last week. It was great catching up with you.",0,personal
+"Hey everyone, the company picnic has been rescheduled to next Saturday due to weather. Same location, same time â€” hope to see you there!",0,personal
+"Hi everyone, I'd like to invite you to our team building event this Saturday at Central Park. Lunch will be provided for all attendees.",0,personal
+"Hello, this is a reminder that your dentist appointment is scheduled for Thursday at 2:00 PM. Please arrive 15 minutes early.",0,services
+"Dear employees, please note that the office will be closed on Monday for the public holiday. Regular hours resume on Tuesday.",0,services
+"Hello, your order #7823 has been shipped and is expected to arrive by Friday. You can track your package using the tracking number in your order confirmation.",0,services
+"Dear customer, your service appointment has been confirmed for Tuesday at 10 AM. Our technician will arrive at the address you provided.",0,services
+"Hello, thank you for your recent purchase at our store. Your receipt is attached for your records. We hope you enjoy your new items!",0,services
+"Hello, we appreciate your feedback on our recent customer survey. Your responses help us improve our products and overall service quality.",0,services
+"Dear member, your monthly gym membership fee has been processed successfully. Thank you for being a valued member of our fitness center.",0,services
+"Dear tenant, this is a reminder that rent for March is due on the 1st. Please ensure timely payment through the online tenant portal.",0,services
+"Hello, your annual subscription to Science Weekly has been renewed. You will continue to receive monthly issues at your registered email.",0,services
+"Hello, this is a courtesy reminder that your car insurance policy renews next month. Please review your coverage and contact us with questions.",0,services
+"Dear Dr. Johnson, attached are the lab results from last Tuesday's blood work. Everything looks normal â€” no further action is required.",0,additional
+"Dear neighbor, we're organizing a community clean-up event this Saturday morning. Volunteers are welcome â€” please bring gloves and bags.",0,additional
+"Hi Team, I've uploaded the final version of the design mockups to the shared drive. Please review before our Friday design critique session.",0,additional
+"Hello, thank you for subscribing to our monthly newsletter. You'll receive industry insights and tips every first Monday of the month.",0,additional
+"Dear resident, water maintenance will be conducted in your building on Tuesday from 10 AM to 2 PM. We apologize for any inconvenience.",0,additional
+"Hi everyone, our quarterly town hall meeting is scheduled for next Wednesday at 3 PM in Conference Room B. All employees are encouraged to attend.",0,additional
+"Dear customer, your warranty for Product #8834 has been successfully registered. Your coverage is valid until December 2027.",0,additional
+"Hello, I'm reaching out to share the agenda for tomorrow's board meeting. Please review the attached PDF and let me know of any additions.",0,additional
+"Hi, just wanted to confirm our dinner reservation at La Trattoria for Saturday at 7:30 PM, party of six. See you there!",0,additional
+"Dear volunteer, thank you for signing up for the charity run next month. Your participant number is 2847. We'll send more details closer to the date.",0,additional
+"Good afternoon, the final exam schedule has been posted on the university portal. Please check your assigned time slots and rooms.",0,additional
+"Hi, I noticed you left your umbrella at the office today. I've kept it safe at the front desk â€” you can pick it up tomorrow morning.",0,additional
