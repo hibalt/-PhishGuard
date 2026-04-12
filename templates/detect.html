@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Detect Phishing — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h1 class="fw-bold" style="font-size: 1.5rem;">Email Detector</h1>
+        <p class="text-secondary" style="font-size: .85rem;">Paste an email below and click Analyze to check if it's phishing.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Input Form -->
+        <div class="col-lg-{% if result %}5{% else %}8 mx-auto{% endif %}">
+            <div class="pg-card h-100">
+                <div class="pg-card-header">
+                    <h2 class="h5 mb-0"><i class="bi bi-envelope-paper me-2"></i>Email Content</h2>
+                </div>
+                <div class="pg-card-body">
+                    <form method="POST" action="{{ url_for('detect') }}" id="detect-form" novalidate>
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            <label for="email_text" class="form-label small fw-semibold text-secondary">Paste email text here</label>
+                            {{ form.email_text(class="form-control pg-input pg-textarea", id="email_text", rows="12", placeholder="Paste the full email body text here for analysis...") }}
+                            {% for error in form.email_text.errors %}
+                            <div class="pg-form-error mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn pg-btn-primary w-100 py-2" id="analyze-submit">
+                            <span class="pg-btn-text"><i class="bi bi-cpu me-2"></i>Analyze Email</span>
+                            <span class="pg-btn-loading d-none">
+                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>Analyzing...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="col-lg-7">
+            <!-- Prediction Badge -->
+            <div class="pg-card pg-result-card pg-result-{{ result.prediction|lower }} mb-3">
+                <div class="pg-card-body text-center py-4">
+                    {% if result.prediction == 'Phishing' %}
+                    <div class="pg-result-icon pg-result-icon-phishing mb-2"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <h2 class="text-danger fw-bold mb-1">PHISHING DETECTED</h2>
+                    {% else %}
+                    <div class="pg-result-icon pg-result-icon-legitimate mb-2"><i class="bi bi-check-circle-fill"></i></div>
+                    <h2 class="text-success fw-bold mb-1">LEGITIMATE EMAIL</h2>
+                    {% endif %}
+                    {% if result.attack_category and result.prediction == 'Phishing' %}
+                    <span class="badge bg-dark border border-secondary mt-2 px-3 py-2">
+                        <i class="bi {{ result.attack_category.icon }} me-1"></i>{{ result.attack_category.category }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="row g-3 mb-3">
+                <div class="col-4">
+                    <div class="pg-mini-stat text-center">
+                        <div class="pg-mini-stat-value {% if result.prediction == 'Phishing' %}text-danger{% else %}text-success{% endif %}">{{ result.probability }}%</div>
+                        <div class="pg-mini-stat-label">Confidence</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="pg-mini-stat text-center">
+                        <div class="pg-mini-stat-value text-{{ 'danger' if result.risk_level in ['Critical','High'] else 'warning' if result.risk_level == 'Medium' else 'success' }}">{{ result.risk_level }}</div>
+                        <div class="pg-mini-stat-label">Risk Level</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="pg-mini-stat text-center">
+                        <div class="pg-mini-stat-value text-info">{{ result.indicator_count }}</div>
+                        <div class="pg-mini-stat-label">Indicators</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confidence Meter -->
+            <div class="pg-card mb-3">
+                <div class="pg-card-body">
+                    <h6 class="text-secondary mb-3"><i class="bi bi-speedometer me-1"></i>Confidence Meter</h6>
+                    <div class="d-flex justify-content-between small text-muted mb-1"><span>Legitimate</span><span>Phishing</span></div>
+                    <div class="pg-meter">
+                        <div class="pg-meter-fill pg-meter-{{ result.prediction|lower }}" style="width: {{ result.probability }}%" data-width="{{ result.probability }}"></div>
+                    </div>
+                    <div class="text-center mt-2">
+                        <span class="badge {% if result.prediction == 'Phishing' %}bg-danger{% else %}bg-success{% endif %} px-3 py-2">{{ result.prediction }} -- {{ result.probability }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Explainability Section -->
+            {% if result.explainability %}
+            <div class="pg-card mb-3">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-cpu text-info me-2"></i>AI Explainability (XAI)</h5>
+                </div>
+                <div class="pg-card-body">
+                    <p class="small text-secondary mb-3">{{ result.explainability.explanation }}</p>
+
+                    {% if result.explainability.top_phishing_words %}
+                    <h6 class="small fw-semibold text-danger mb-2"><i class="bi bi-arrow-up-circle me-1"></i>Top Phishing Indicators (TF-IDF Weighted)</h6>
+                    <div class="mb-3">
+                        {% for word, score in result.explainability.top_phishing_words %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <code class="pg-feature-word text-danger">{{ word }}</code>
+                            <div class="pg-feature-bar flex-grow-1">
+                                <div class="pg-feature-bar-fill bg-danger" style="width: {{ (score / result.explainability.top_phishing_words[0][1] * 100)|int }}%"></div>
+                            </div>
+                            <span class="small text-muted" style="min-width:50px">{{ score }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if result.explainability.top_legitimate_words %}
+                    <h6 class="small fw-semibold text-success mb-2"><i class="bi bi-arrow-down-circle me-1"></i>Legitimate Indicators</h6>
+                    <div>
+                        {% for word, score in result.explainability.top_legitimate_words %}
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <code class="pg-feature-word text-success">{{ word }}</code>
+                            <div class="pg-feature-bar flex-grow-1">
+                                <div class="pg-feature-bar-fill bg-success" style="width: {{ (score / result.explainability.top_legitimate_words[0][1] * 100)|int }}%"></div>
+                            </div>
+                            <span class="small text-muted" style="min-width:50px">{{ score }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recommendation -->
+            {% if result.recommendation %}
+            <div class="pg-card mb-3 pg-recommendation-{{ result.prediction|lower }}">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>{{ result.recommendation.title }}</h5>
+                </div>
+                <div class="pg-card-body">
+                    <p class="small text-secondary mb-2">{{ result.recommendation.message }}</p>
+                    <ul class="small mb-0">
+                        {% for action in result.recommendation.actions %}
+                        <li class="mb-1"><i class="bi bi-chevron-right text-info me-1"></i>{{ action }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Suspicious Indicators -->
+            {% if result.indicators %}
+            <div class="pg-card mb-3">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-flag-fill text-warning me-2"></i>Suspicious Indicators ({{ result.indicator_count }})</h5>
+                </div>
+                <div class="pg-card-body">
+                    {% for ind in result.indicators %}
+                    <div class="pg-indicator-item">
+                        <div class="pg-indicator-badge"><i class="bi bi-exclamation-diamond-fill"></i></div>
+                        <div>
+                            <div class="fw-semibold small">{{ ind.label }}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ ind.category }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Highlighted Text -->
+            <div class="pg-card mb-3">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-highlighter me-2 text-info"></i>Highlighted Analysis</h5>
+                </div>
+                <div class="pg-card-body">
+                    <div class="pg-highlighted-text">{{ result.highlighted_text|safe }}</div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('prediction_detail', pred_id=result.id) }}" class="btn pg-btn-outline btn-sm flex-fill"><i class="bi bi-eye me-1"></i>Full Details</a>
+                <a href="{{ url_for('download_report', pred_id=result.id) }}" class="btn pg-btn-outline btn-sm flex-fill"><i class="bi bi-download me-1"></i>Download Report</a>
+                <a href="{{ url_for('dashboard') }}" class="btn pg-btn-outline btn-sm flex-fill"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="pg-loading-overlay d-none" id="loading-overlay">
+    <div class="pg-loading-content">
+        <div class="pg-loading-spinner"></div>
+        <h4 class="mt-4 fw-bold">Analyzing Email...</h4>
+        <p class="text-secondary" id="loading-status">Initializing AI engine...</p>
+        <div class="pg-loading-steps mt-3" id="loading-steps">
+            <div class="pg-loading-step" data-delay="0"><i class="bi bi-check-circle text-success me-2 d-none"></i><span>Loading TF-IDF vectorizer...</span></div>
+            <div class="pg-loading-step" data-delay="600"><i class="bi bi-check-circle text-success me-2 d-none"></i><span>Extracting text features...</span></div>
+            <div class="pg-loading-step" data-delay="1200"><i class="bi bi-check-circle text-success me-2 d-none"></i><span>Running Logistic Regression classifier...</span></div>
+            <div class="pg-loading-step" data-delay="1800"><i class="bi bi-check-circle text-success me-2 d-none"></i><span>Detecting suspicious indicators...</span></div>
+            <div class="pg-loading-step" data-delay="2400"><i class="bi bi-check-circle text-success me-2 d-none"></i><span>Computing confidence score...</span></div>
+            <div class="pg-loading-step" data-delay="3000"><i class="bi bi-check-circle text-success me-2 d-none"></i><span>Generating explainability report...</span></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Loading animation
+document.getElementById('detect-form')?.addEventListener('submit', function() {
+    const btn = document.getElementById('analyze-submit');
+    btn.querySelector('.pg-btn-text').classList.add('d-none');
+    btn.querySelector('.pg-btn-loading').classList.remove('d-none');
+    btn.disabled = true;
+
+    const overlay = document.getElementById('loading-overlay');
+    overlay.classList.remove('d-none');
+
+    // Animate steps
+    document.querySelectorAll('.pg-loading-step').forEach(function(step) {
+        const delay = parseInt(step.dataset.delay);
+        setTimeout(function() {
+            step.querySelector('i').classList.remove('d-none');
+            step.style.opacity = '1';
+        }, delay);
+    });
+});
+
+// Animate meter on load
+document.addEventListener('DOMContentLoaded', function() {
+    const meter = document.querySelector('.pg-meter-fill');
+    if (meter) {
+        const width = meter.dataset.width;
+        meter.style.width = '0%';
+        setTimeout(function() { meter.style.width = width + '%'; }, 100);
+    }
+});
+</script>
+{% endblock %}

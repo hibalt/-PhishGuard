@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold"><i class="bi bi-gear-wide-connected text-info me-2"></i>Admin Dashboard</h1>
+            <p class="text-secondary mb-0">System-wide analytics and monitoring.</p>
+        </div>
+        <a href="{{ url_for('admin_users') }}" class="btn pg-btn-outline"><i class="bi bi-people me-1"></i>Manage Users</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-2 col-sm-4"><div class="pg-stat-card"><div class="pg-stat-icon text-info"><i class="bi bi-people-fill"></i></div><div class="pg-stat-value">{{ total_users }}</div><div class="pg-stat-label">Total Users</div></div></div>
+        <div class="col-lg-2 col-sm-4"><div class="pg-stat-card"><div class="pg-stat-icon text-primary"><i class="bi bi-bar-chart-line-fill"></i></div><div class="pg-stat-value">{{ total_predictions }}</div><div class="pg-stat-label">Total Scans</div></div></div>
+        <div class="col-lg-2 col-sm-4"><div class="pg-stat-card"><div class="pg-stat-icon text-danger"><i class="bi bi-shield-x"></i></div><div class="pg-stat-value text-danger">{{ phishing_count }}</div><div class="pg-stat-label">Phishing</div></div></div>
+        <div class="col-lg-2 col-sm-4"><div class="pg-stat-card"><div class="pg-stat-icon text-success"><i class="bi bi-shield-check"></i></div><div class="pg-stat-value text-success">{{ legitimate_count }}</div><div class="pg-stat-label">Legitimate</div></div></div>
+        <div class="col-lg-2 col-sm-4"><div class="pg-stat-card"><div class="pg-stat-icon text-warning"><i class="bi bi-bullseye"></i></div><div class="pg-stat-value text-warning">{{ detection_rate }}%</div><div class="pg-stat-label">Detection Rate</div></div></div>
+        <div class="col-lg-2 col-sm-4"><div class="pg-stat-card"><div class="pg-stat-icon text-info"><i class="bi bi-percent"></i></div><div class="pg-stat-value text-info">{{ avg_confidence }}%</div><div class="pg-stat-label">Avg Confidence</div></div></div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4">
+            <div class="pg-card h-100">
+                <div class="pg-card-header"><h5 class="mb-0"><i class="bi bi-shield-exclamation me-2"></i>Risk Distribution</h5></div>
+                <div class="pg-card-body text-center" style="height:260px;">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="pg-card h-100">
+                <div class="pg-card-header"><h5 class="mb-0"><i class="bi bi-bug me-2"></i>Attack Categories</h5></div>
+                <div class="pg-card-body text-center" style="height:260px;">
+                    <canvas id="attackChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="pg-card h-100">
+                <div class="pg-card-header"><h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Scan Activity (7 days)</h5></div>
+                <div class="pg-card-body" style="height:260px;">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Indicators & Recent Activity -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-5">
+            <div class="pg-card h-100">
+                <div class="pg-card-header"><h5 class="mb-0"><i class="bi bi-flag-fill text-warning me-2"></i>Top Phishing Indicators</h5></div>
+                <div class="pg-card-body">
+                    {% if top_indicators %}
+                    {% for label, count in top_indicators %}
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-danger bg-opacity-25 text-danger me-2" style="min-width:30px;">{{ count }}</span>
+                        <div class="flex-grow-1">
+                            <div class="small">{{ label }}</div>
+                            <div class="pg-feature-bar mt-1"><div class="pg-feature-bar-fill bg-danger" style="width:{{ (count / top_indicators[0][1] * 100)|int }}%"></div></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="text-muted small mb-0">No indicator data available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="pg-card h-100">
+                <div class="pg-card-header"><h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Scans</h5></div>
+                <div class="pg-card-body p-0">
+                    {% if recent_predictions %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-sm mb-0">
+                            <thead><tr><th>User</th><th>Result</th><th>Confidence</th><th>Risk</th><th>Time</th></tr></thead>
+                            <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td class="small">{{ pred.user.username }}</td>
+                                <td><span class="badge {% if pred.prediction_result == 'Phishing' %}bg-danger{% else %}bg-success{% endif %} badge-sm">{{ pred.prediction_result }}</span></td>
+                                <td class="small">{{ pred.probability_score }}%</td>
+                                <td><span class="badge bg-{{ pred.risk_color }} badge-sm">{{ pred.risk_level }}</span></td>
+                                <td class="text-muted small">{{ pred.created_at|timeago }}</td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">No predictions yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="pg-card">
+        <div class="pg-card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-people me-2"></i>Recent Users</h5>
+            <a href="{{ url_for('admin_users') }}" class="btn btn-sm pg-btn-outline">View All</a>
+        </div>
+        <div class="pg-card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover table-sm mb-0">
+                    <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Scans</th><th>Joined</th></tr></thead>
+                    <tbody>
+                    {% for user in recent_users %}
+                    <tr>
+                        <td><i class="bi bi-person-circle me-1 text-info"></i>{{ user.username }}</td>
+                        <td class="small text-muted">{{ user.email }}</td>
+                        <td><span class="badge {% if user.is_admin %}bg-warning{% else %}bg-secondary{% endif %}">{{ user.role }}</span></td>
+                        <td>{{ user.total_scans }}</td>
+                        <td class="text-muted small">{{ user.created_at.strftime('%d %b %Y') }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Risk chart
+var riskData = {{ risk_data|safe }};
+new Chart(document.getElementById('riskChart'), {
+    type: 'doughnut',
+    data: { labels: Object.keys(riskData), datasets: [{ data: Object.values(riskData),
+        backgroundColor: ['#ff3d71', '#ff9100', '#ffea00', '#00e676', '#00d4ff'], borderColor: '#0f1423', borderWidth: 3 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#9fa8c7', padding: 10, font: { size: 11 } } } } }
+});
+
+// Attack category chart
+var attackData = {{ attack_breakdown|safe }};
+if (Object.keys(attackData).length > 0) {
+    new Chart(document.getElementById('attackChart'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(attackData), datasets: [{ data: Object.values(attackData),
+            backgroundColor: ['#ff3d71', '#ff9100', '#7c4dff', '#00d4ff', '#00e676', '#ffea00'], borderColor: '#0f1423', borderWidth: 3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#9fa8c7', padding: 10, font: { size: 10 } } } } }
+    });
+}
+
+// Activity timeline
+var activityData = {{ activity_data|safe }};
+new Chart(document.getElementById('activityChart'), {
+    type: 'bar',
+    data: { labels: Object.keys(activityData), datasets: [{ label: 'Scans', data: Object.values(activityData),
+        backgroundColor: '#00d4ff', borderRadius: 6, borderSkipped: false }] },
+    options: { responsive: true, maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { color: '#6b7394', stepSize: 1 }, grid: { color: 'rgba(107,115,148,0.1)' } }, x: { ticks: { color: '#9fa8c7' }, grid: { display: false } } },
+        plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

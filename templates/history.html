@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}History — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold"><i class="bi bi-clock-history text-info me-2"></i>Scan History</h1>
+            <p class="text-secondary mb-0">View and filter your past email analyses.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('export_csv') }}" class="btn pg-btn-outline btn-sm"><i class="bi bi-filetype-csv me-1"></i>Export CSV</a>
+            <a href="{{ url_for('detect') }}" class="btn pg-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Scan</a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="pg-card mb-4">
+        <div class="pg-card-body py-3">
+            <form method="GET" class="row g-2 align-items-end">
+                <div class="col-lg-4">
+                    <label class="form-label small text-secondary">Search</label>
+                    <input type="text" name="search" class="form-control pg-input" value="{{ search }}" placeholder="Search email text...">
+                </div>
+                <div class="col-lg-2">
+                    <label class="form-label small text-secondary">Result</label>
+                    <select name="filter" class="form-select pg-input">
+                        <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All Results</option>
+                        <option value="phishing" {% if filter_type == 'phishing' %}selected{% endif %}>Phishing</option>
+                        <option value="legitimate" {% if filter_type == 'legitimate' %}selected{% endif %}>Legitimate</option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <label class="form-label small text-secondary">Risk Level</label>
+                    <select name="risk" class="form-select pg-input">
+                        <option value="all" {% if risk_filter == 'all' %}selected{% endif %}>All Risks</option>
+                        <option value="Critical" {% if risk_filter == 'Critical' %}selected{% endif %}>Critical</option>
+                        <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High</option>
+                        <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low</option>
+                        <option value="Safe" {% if risk_filter == 'Safe' %}selected{% endif %}>Safe</option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <button type="submit" class="btn pg-btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+                </div>
+                <div class="col-lg-2">
+                    <a href="{{ url_for('history') }}" class="btn pg-btn-outline w-100"><i class="bi bi-x-lg me-1"></i>Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="pg-card">
+        <div class="pg-card-body p-0">
+            {% if predictions.items %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Email Preview</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Risk</th>
+                            <th>Indicators</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for pred in predictions.items %}
+                    <tr>
+                        <td class="text-muted">{{ pred.id }}</td>
+                        <td class="text-truncate" style="max-width: 220px;" title="{{ pred.email_text[:200] }}">{{ pred.email_preview }}</td>
+                        <td><span class="badge {% if pred.prediction_result == 'Phishing' %}bg-danger{% else %}bg-success{% endif %}">{{ pred.prediction_result }}</span></td>
+                        <td><span class="{% if pred.prediction_result == 'Phishing' %}text-danger{% else %}text-success{% endif %} fw-bold">{{ pred.probability_score }}%</span></td>
+                        <td><span class="badge bg-{{ pred.risk_color }}">{{ pred.risk_level }}</span></td>
+                        <td>
+                            {% set ind_list = pred.indicator_list %}
+                            {% if ind_list %}
+                            <span class="badge bg-warning bg-opacity-25 text-warning">{{ ind_list|length }} found</span>
+                            {% else %}
+                            <span class="text-muted small">None</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ pred.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('prediction_detail', pred_id=pred.id) }}" class="btn btn-sm pg-btn-outline py-0 px-2" title="View Details"><i class="bi bi-eye"></i></a>
+                                <a href="{{ url_for('download_report', pred_id=pred.id) }}" class="btn btn-sm pg-btn-outline py-0 px-2" title="Download Report"><i class="bi bi-download"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                <p>No predictions found matching your filters.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if predictions.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if predictions.has_prev %}
+            <li class="page-item"><a class="page-link pg-page-link" href="{{ url_for('history', page=predictions.prev_num, search=search, filter=filter_type, risk=risk_filter) }}">&laquo; Previous</a></li>
+            {% endif %}
+            {% for page_num in predictions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == predictions.page %}active{% endif %}">
+                    <a class="page-link pg-page-link" href="{{ url_for('history', page=page_num, search=search, filter=filter_type, risk=risk_filter) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link pg-page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if predictions.has_next %}
+            <li class="page-item"><a class="page-link pg-page-link" href="{{ url_for('history', page=predictions.next_num, search=search, filter=filter_type, risk=risk_filter) }}">Next &raquo;</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

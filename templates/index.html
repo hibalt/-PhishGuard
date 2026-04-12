@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}PhishGuard — Phishing Email Detection{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="padding: 5rem 0 3rem; min-height: 70vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 style="font-size: 2.2rem; font-weight: 700; margin-bottom: .75rem;">
+                    PhishGuard
+                </h1>
+                <p style="color: var(--pg-text2); font-size: 1rem; line-height: 1.7; margin-bottom: 1.5rem; max-width: 520px;">
+                    A phishing email detection system built with Python and machine learning.
+                    Paste an email and the model will tell you if it's phishing or legitimate.
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('detect') }}" class="btn pg-btn-primary">
+                        <i class="bi bi-search me-1"></i>Detect Email
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn pg-btn-outline">
+                        Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('register') }}" class="btn pg-btn-primary">
+                        Sign Up
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn pg-btn-outline">
+                        Log In
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <i class="bi bi-shield-lock-fill" style="font-size: 6rem; color: var(--pg-cyan); opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About the Project -->
+<section style="padding: 3rem 0; background: var(--pg-bg2);">
+    <div class="container">
+        <h2 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">About This Project</h2>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <p style="color: var(--pg-text2); font-size: .9rem; line-height: 1.7;">
+                    This is a final year university project for the Cybersecurity module.
+                    The system uses a machine learning pipeline (TF-IDF + Logistic Regression)
+                    trained on a dataset of phishing and legitimate emails to classify email content.
+                </p>
+                <p style="color: var(--pg-text2); font-size: .9rem; line-height: 1.7;">
+                    After classification, the system also shows which words contributed to the
+                    prediction and highlights suspicious phrases in the email text.
+                </p>
+            </div>
+            <div class="col-md-6">
+                <div class="pg-card" style="padding: 1.2rem;">
+                    <h3 style="font-size: .95rem; font-weight: 600; margin-bottom: .8rem;">How it works</h3>
+                    <ol style="color: var(--pg-text2); font-size: .85rem; line-height: 1.8; padding-left: 1.2rem; margin: 0;">
+                        <li>User pastes the email text into the detection form</li>
+                        <li>Text is converted into features using TF-IDF vectorization</li>
+                        <li>Logistic Regression model classifies it as phishing or legitimate</li>
+                        <li>Results page shows the verdict, confidence score, and explanation</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- What it Detects -->
+<section style="padding: 3rem 0;">
+    <div class="container">
+        <h2 style="font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">What It Detects</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="pg-card" style="padding: 1.2rem; height: 100%;">
+                    <h4 style="font-size: .9rem; color: var(--pg-red);"><i class="bi bi-exclamation-triangle me-1"></i>Urgency Tactics</h4>
+                    <p style="font-size: .82rem; color: var(--pg-text2); margin: 0;">Language like "act now", "account suspended", and time-limited threats.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pg-card" style="padding: 1.2rem; height: 100%;">
+                    <h4 style="font-size: .9rem; color: var(--pg-amber);"><i class="bi bi-key me-1"></i>Credential Harvesting</h4>
+                    <p style="font-size: .82rem; color: var(--pg-text2); margin: 0;">Requests for passwords, login details, or personal information.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="pg-card" style="padding: 1.2rem; height: 100%;">
+                    <h4 style="font-size: .9rem; color: var(--pg-cyan);"><i class="bi bi-link-45deg me-1"></i>Suspicious Links</h4>
+                    <p style="font-size: .82rem; color: var(--pg-text2); margin: 0;">Shortened URLs, IP-based links, and "click here" directives.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tech Stack - simple list, not fancy cards -->
+<section style="padding: 2rem 0 3rem; background: var(--pg-bg2);">
+    <div class="container">
+        <h2 style="font-size: 1.3rem; font-weight: 600; margin-bottom: .8rem;">Built With</h2>
+        <p style="color: var(--pg-text2); font-size: .85rem;">
+            Python · Flask · scikit-learn · SQLite · Bootstrap 5 · Chart.js · Matplotlib
+        </p>
+    </div>
+</section>
+
+{% if not current_user.is_authenticated %}
+<section style="padding: 2.5rem 0; border-top: 1px solid var(--pg-border);">
+    <div class="container text-center">
+        <p style="color: var(--pg-text2); margin-bottom: .8rem; font-size: .9rem;">Create an account to start using the detector.</p>
+        <a href="{{ url_for('register') }}" class="btn pg-btn-primary">
+            Sign Up
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

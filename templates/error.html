@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Error {{ error_code }} — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center" style="min-height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div class="pg-error-code mb-3">{{ error_code }}</div>
+        <p class="text-secondary fs-5 mb-4">{{ error_message }}</p>
+        <div class="d-flex gap-2 justify-content-center">
+            <a href="{{ url_for('index') }}" class="btn pg-btn-primary">
+                <i class="bi bi-house-door me-1"></i>Go to Home
+            </a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn pg-btn-outline">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

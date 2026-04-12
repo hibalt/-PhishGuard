@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}About — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold"><i class="bi bi-info-circle text-info me-2"></i>About PhishGuard</h1>
+        <p class="text-secondary">AI-Driven Phishing Email Detection System — Final Year Cybersecurity Project</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8 mx-auto">
+            <div class="pg-card mb-4">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-book me-2"></i>Project Overview</h5>
+                </div>
+                <div class="pg-card-body">
+                    <p>PhishGuard is an AI-powered phishing email detection system developed as a final year
+                    cybersecurity project. The system combines natural language processing, machine learning,
+                    and web application development to provide users with a comprehensive tool for identifying
+                    phishing emails.</p>
+
+                    <h6 class="text-info mt-4 mb-3">Key Features</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>ML-powered phishing classification using TF-IDF + Logistic Regression</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Suspicious indicator detection engine with categorised pattern matching</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Risk level assessment (Critical / High / Medium / Low / Safe)</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Confidence scoring with visual meter display</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Highlighted suspicious words in email text</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Secure authentication with password hashing & CSRF protection</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Role-based access control (User / Admin)</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Prediction history with search and pagination</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Downloadable scan reports</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Admin dashboard with analytics and user management</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Model evaluation with confusion matrix, ROC curve, and comparisons</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pg-card mb-4">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-cpu me-2"></i>Machine Learning Approach</h5>
+                </div>
+                <div class="pg-card-body">
+                    <p>The core detection engine uses a scikit-learn pipeline with:</p>
+                    <ol>
+                        <li class="mb-2"><strong>TF-IDF Vectorization</strong> — Converts email text into numerical features using Term Frequency-Inverse Document Frequency, capturing unigrams and bigrams.</li>
+                        <li class="mb-2"><strong>Logistic Regression Classifier</strong> — A linear model trained on labeled phishing and legitimate email samples, providing both classification and probability estimates.</li>
+                        <li class="mb-2"><strong>Random Forest Comparison</strong> — An ensemble model trained alongside for benchmarking purposes.</li>
+                    </ol>
+                    <p class="text-muted small mt-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        The model is complemented by a rule-based suspicious indicator engine that scans
+                        for known phishing patterns (urgency tactics, credential requests, suspicious links, etc.).
+                    </p>
+                </div>
+            </div>
+
+            <div class="pg-card">
+                <div class="pg-card-header">
+                    <h5 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Security Measures</h5>
+                </div>
+                <div class="pg-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 rounded" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-info"><i class="bi bi-lock me-1"></i>Authentication</h6>
+                                <ul class="small text-secondary mb-0">
+                                    <li>PBKDF2-SHA256 password hashing</li>
+                                    <li>Flask-Login session management</li>
+                                    <li>Protected routes with decorators</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-warning"><i class="bi bi-shield me-1"></i>Protection</h6>
+                                <ul class="small text-secondary mb-0">
+                                    <li>CSRF protection on all forms</li>
+                                    <li>SQL injection prevention via ORM</li>
+                                    <li>Input validation & sanitisation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-success"><i class="bi bi-people me-1"></i>Access Control</h6>
+                                <ul class="small text-secondary mb-0">
+                                    <li>Role-based access (user / admin)</li>
+                                    <li>Admin-only panel & user management</li>
+                                    <li>Owner-only prediction access</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-danger"><i class="bi bi-cookie me-1"></i>Sessions</h6>
+                                <ul class="small text-secondary mb-0">
+                                    <li>HttpOnly session cookies</li>
+                                    <li>SameSite cookie attribute</li>
+                                    <li>1-hour session expiry</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
