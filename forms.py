@@ -50,6 +50,6 @@ class DetectionForm(FlaskForm):
     """Form for submitting email text for phishing detection."""
     email_text = TextAreaField('Email Text', validators=[
         DataRequired(message='Please paste email text to analyze.'),
-        Length(min=10, message='Email text must be at least 10 characters.')
+        Length(min=10, max=5000, message='Email text must be between 10 and 5,000 characters.')
     ])
     submit = SubmitField('Analyze Email')

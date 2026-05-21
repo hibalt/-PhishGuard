@@ -61,6 +61,14 @@
         </div>
     </div>
 
+    <!-- View Toggle -->
+    <div class="text-center mb-3">
+        <button id="viewToggle" class="btn btn-sm pg-btn-outline" onclick="toggleDetailedView()">
+            <i class="bi bi-eye me-1"></i><span id="toggleText">Show Detailed Analysis</span>
+        </button>
+        <p class="text-muted small mt-1 mb-0">Detailed view shows AI explainability, indicators, and technical analysis</p>
+    </div>
+
     <div class="row g-4">
         <!-- Left Column -->
         <div class="col-lg-6">
@@ -77,6 +85,9 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Detailed Analysis Section (toggleable) -->
+            <div id="detailedView" style="display: none;">
 
             <!-- AI Explainability (XAI) -->
             {% if explainability %}
@@ -130,6 +141,9 @@
                 </div>
             </div>
             {% endif %}
+        </div>
+
+            </div><!-- end detailedView -->
         </div>
 
         <!-- Right Column -->
@@ -190,5 +204,17 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(function() { meter.style.width = w + '%'; }, 100);
     }
 });
+
+function toggleDetailedView() {
+    var detail = document.getElementById('detailedView');
+    var text = document.getElementById('toggleText');
+    if (detail.style.display === 'none') {
+        detail.style.display = 'block';
+        text.textContent = 'Hide Detailed Analysis';
+    } else {
+        detail.style.display = 'none';
+        text.textContent = 'Show Detailed Analysis';
+    }
+}
 </script>
 {% endblock %}
